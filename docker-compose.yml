@@ -1,0 +1,40 @@
+  services:
+    base:                              # ★ビルド専用。up では起動しない
+      build:
+        context: .
+        dockerfile: docker/Dockerfile_base
+        args:
+          ROS_DISTRO: jazzy
+      image: jubilant_base:jazzy       # ←この名前を Dockerfile_main が FROM で指す
+      profiles: [build]
+
+    main:
+      container_name: jubilant_env
+      network_mode: host
+      build:
+        context: .
+        dockerfile: docker/Dockerfile_main
+      tty: true
+      stdin_open: true
+      privileged: true
+      environment:
+        - DISPLAY=${DISPLAY}
+        - QT_X11_NO_MITSHM=1
+        # 同じネットワークの他の ROS 2 と混ざるときは、起動前に export して変える
+        - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-150}
+        - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+        - CYCLONEDDS_URI=file:///etc/cyclonedds/cyclonedds.xml
+      volumes:
+        - ./ros2_ws/src:/workspace/src
+        - ./docker/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
+        - jubilant_ros_build:/workspace/build
+        - jubilant_ros_install:/workspace/install
+        - jubilant_ros_log:/workspace/log
+        - /tmp/.X11-unix:/tmp/.X11-unix:rw
+        - /dev:/dev
+      command: bash
+
+  volumes:
+    jubilant_ros_build:
+    jubilant_ros_install:
+    jubilant_ros_log:

@@ -1,0 +1,36 @@
+FROM jubilant_base:jazzy
+
+  RUN apt-get update && apt-get install -y \
+      # --- RealSense ---
+      ros-${ROS_DISTRO}-librealsense2* \
+      ros-${ROS_DISTRO}-realsense2-camera \
+      ros-${ROS_DISTRO}-realsense2-description \
+      # --- CRANE-X7 (ros2_control + MoveIt) ---
+      ros-${ROS_DISTRO}-ros2-control \
+      ros-${ROS_DISTRO}-ros2-controllers \
+      ros-${ROS_DISTRO}-moveit \
+      ros-${ROS_DISTRO}-moveit-py \
+      ros-${ROS_DISTRO}-rt-manipulators-cpp \
+      ros-${ROS_DISTRO}-joint-state-publisher \
+      ros-${ROS_DISTRO}-joint-state-publisher-gui \
+      # --- crane_x7_examples (画像処理サンプル) ---
+      ros-${ROS_DISTRO}-image-geometry \
+      ros-${ROS_DISTRO}-pcl-ros \
+      # --- Gazebo (crane_x7_gazebo, aruco_follower のシミュレーション) ---
+      ros-${ROS_DISTRO}-ros-gz \
+      ros-${ROS_DISTRO}-gz-ros2-control \
+      # --- aruco_follower ---
+      ros-${ROS_DISTRO}-aruco-opencv \
+      python3-scipy \
+      # --- manipulator_BehaviorTreeController ---
+      ros-${ROS_DISTRO}-behaviortree-cpp \
+      && rm -rf /var/lib/apt/lists/*
+
+# --- CycloneDDS 用カーネル設定 ---
+# エントリポイントで sysctl を適用する。ホスト側の手動設定は不要。
+COPY docker/99-cyclonedds.conf /etc/sysctl.d/99-cyclonedds.conf
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["bash"]

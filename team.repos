@@ -1,0 +1,24 @@
+# チームのワークスペースを組み立てるリポジトリの一覧。
+#   vcs import ros2_ws/src < team.repos
+#
+# crane_x7 はここで1回だけ固定する。各リポジトリの中に同じものを置くと、
+# colcon が Duplicate package names で止まる。
+# 動作を確認した組み合わせができたら、自分たちのリポジトリの version を
+# ブランチ名からタグかコミットに書き換えて固定する。
+repositories:
+  crane_x7_ros:
+    type: git
+    url: https://github.com/rt-net/crane_x7_ros.git
+    version: 3761ab179dbcbd7432b28968340e2225978006de
+  crane_x7_description:
+    type: git
+    url: https://github.com/rt-net/crane_x7_description.git
+    version: 61865950f741f0d5a35e28eb0a7d2501cac86e7b
+  aruco_follower:
+    type: git
+    url: https://github.com/2026-robodesign-jubilant/aruco_follower.git
+    version: main
+  manipulator_BehaviorTreeController:
+    type: git
+    url: https://github.com/2026-robodesign-jubilant/manipulator_BehaviorTreeController.git
+    version: main

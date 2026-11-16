@@ -1,0 +1,8 @@
+# team.repos で取り込むリポジトリ。中身はそれぞれのリポジトリで管理する
+crane_x7_ros/
+crane_x7_description/
+aruco_follower/
+manipulator_BehaviorTreeController/
+
+__pycache__/
+*.pyc
