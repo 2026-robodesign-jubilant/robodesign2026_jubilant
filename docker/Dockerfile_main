@@ -24,7 +24,52 @@ FROM jubilant_base:jazzy
       python3-scipy \
       # --- manipulator_BehaviorTreeController ---
       ros-${ROS_DISTRO}-behaviortree-cpp \
+      # --- ocr（カメラ画像・音声の再生。音はホストの PulseAudio で鳴らす） ---
+      ros-${ROS_DISTRO}-cv-bridge \
+      ros-${ROS_DISTRO}-image-publisher \
+      python3-opencv \
+      python3-requests \
+      python3-pip \
+      alsa-utils \
+      libasound2-plugins \
+      # --- stamp ---
+      ros-${ROS_DISTRO}-angles \
+      ros-${ROS_DISTRO}-tf2-geometry-msgs \
+      # --- crane-x7-sleep-model ---
+      ros-${ROS_DISTRO}-dynamixel-sdk \
+      ros-${ROS_DISTRO}-rqt-plot \
+      python3-serial \
+      python3-pil \
+      python3-tk \
+      python3-venv \
+      curl \
       && rm -rf /var/lib/apt/lists/*
+
+# --- ocr・stamp: Claude の SDK ---
+# apt の brotli（1.1）だと Claude の返事の展開で失敗するので 1.2 以上を入れる（ocr の README）。
+# API キーはイメージに入れない。起動時に環境変数 ANTHROPIC_API_KEY で渡す（docker-compose.yml）
+# --ignore-installed: apt が入れた idna などは pip で消せない（RECORD が無い）ので、消さずに
+# /usr/local へ新しい版を重ねて入れる
+RUN pip3 install --no-cache-dir --break-system-packages --ignore-installed \
+      anthropic "pydantic>=2" "brotli>=1.2"
+
+# ocr: ALSA の既定の出力を PulseAudio にする（ホストの PulseAudio / PipeWire で鳴らす）
+RUN printf 'pcm.!default pulse\nctl.!default pulse\n' > /etc/asound.conf
+
+# --- crane-x7-sleep-model: 手振りの検出（MediaPipe） ---
+# MediaPipe は専用の venv に入れる（NumPy を ROS と同じ 1.26.4 に固定。opencv-contrib-python は
+# これより新しい版が NumPy 2 を要るので 4.11）。手順は crane-x7-sleep-model の src/arm_control/README.md。
+# wave_webcam.launch.py は「リポジトリ/.venv-mediapipe」と「リポジトリ/models」を決め打ちで使うので、
+# ここに置いたものを、コンテナの起動時に entrypoint.sh がリポジトリからリンクする
+RUN python3 -m venv --system-site-packages /opt/mediapipe/.venv-mediapipe \
+    && touch /opt/mediapipe/.venv-mediapipe/COLCON_IGNORE \
+    && printf 'numpy==1.26.4\n' > /opt/mediapipe/.venv-mediapipe/constraints.txt \
+    && /opt/mediapipe/.venv-mediapipe/bin/python -m pip install --no-cache-dir \
+         -c /opt/mediapipe/.venv-mediapipe/constraints.txt \
+         mediapipe==1.2.3 opencv-contrib-python==4.11.0.86 \
+    && mkdir -p /opt/mediapipe/models \
+    && curl -fsSL -o /opt/mediapipe/models/hand_landmarker.task \
+         https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
 
 # --- CycloneDDS 用カーネル設定 ---
 # エントリポイントで sysctl を適用する。ホスト側の手動設定は不要。

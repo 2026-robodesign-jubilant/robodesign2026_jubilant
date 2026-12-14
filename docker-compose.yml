@@ -24,6 +24,12 @@
         - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-150}
         - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
         - CYCLONEDDS_URI=file:///etc/cyclonedds/cyclonedds.xml
+        # ocr・stamp が Claude を呼ぶ。キーはファイルに書かず、起動する端末で export しておく
+        - ANTHROPIC_API_KEY
+        # ocr の読み上げ: 音声合成は下の voicevox、音はホストの PulseAudio / PipeWire で鳴らす
+        - VOICEVOX_URL=http://localhost:50021
+        - PULSE_SERVER=unix:/run/pulse/native
+        - PULSE_COOKIE=/run/pulse/cookie
       volumes:
         - ./ros2_ws/src:/workspace/src
         - ./docker/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro
@@ -32,7 +38,16 @@
         - jubilant_ros_log:/workspace/log
         - /tmp/.X11-unix:/tmp/.X11-unix:rw
         - /dev:/dev
+        - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native
+        - ${HOME}/.config/pulse/cookie:/run/pulse/cookie:ro
       command: bash
+
+    # ocr の音声合成サーバ（VOICEVOX ENGINE の公式イメージ。ocr の compose.yaml と同じ版）。
+    # 起動: docker compose up -d voicevox。デスクトップ版の VOICEVOX アプリとは同時に起動できない（50021 番がぶつかる）
+    voicevox:
+      image: voicevox/voicevox_engine:cpu-ubuntu24.04-0.26.0
+      ports:
+        - "127.0.0.1:50021:50021"
 
   volumes:
     jubilant_ros_build:
