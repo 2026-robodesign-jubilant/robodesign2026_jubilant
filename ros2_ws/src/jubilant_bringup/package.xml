@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>jubilant_bringup</name>
+  <version>0.1.0</version>
+  <description>チーム Jubilant の起動（ロボット・D435・各スキル・BT の木）</description>
+  <maintainer email="arukahole137@gmail.com">YamamotoSoya</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>crane_x7_aruco_pick</exec_depend>
+  <exec_depend>crane_x7_control</exec_depend>
+  <exec_depend>crane_x7_description</exec_depend>
+  <exec_depend>crane_x7_moveit_config</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>manipulator_bt</exec_depend>
+  <exec_depend>realsense2_camera</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

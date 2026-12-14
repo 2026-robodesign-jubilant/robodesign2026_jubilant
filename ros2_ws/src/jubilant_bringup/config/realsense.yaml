@@ -1,0 +1,6 @@
+# realsense2_camera に config_file で渡すパラメータ。
+# rs_launch.py の起動引数に無いものだけをここに書く（他は robot.launch.py の引数で渡す）。
+
+# IR プロジェクタ（ドットの模様）を消す。IR 画像の ArUco にドットが乗らないようにする。
+# チームでは深度を使わないので消してよい
+depth_module.emitter_enabled: 0

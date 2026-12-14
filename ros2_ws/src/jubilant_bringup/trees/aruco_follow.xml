@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  カード（四隅マーカ 4 個）の中心へ正対する木。
+
+    mode = follow … 待機姿勢からカードを探して正対し、そこで待つ
+    mode = home   … home へ戻って、そこで待つ
+    それ以外      … 何もしない
+
+  切り替え: ros2 topic pub -1 /bt/mode std_msgs/msg/String "{data: follow}"
+
+  follow_marker は card_center（card_tf が四隅マーカ 4 個から出す TF）に正対する。
+  4 個そろわないと card_center が出ないので、「見失った」として失敗する。
+  失敗したら待機姿勢からやり直す（3 回まで）。3 回とも失敗したら、その場で待つ。
+-->
+<root BTCPP_format="4" main_tree_to_execute="Main">
+
+  <BehaviorTree ID="Main">
+    <Switch2 variable="{mode}" case_1="follow" case_2="home">
+      <!-- case_1: follow -->
+      <Sequence>
+        <!-- 3 回とも失敗しても木を終わらせず待つ。やり直すときは mode を切り替える -->
+        <Fallback>
+          <RetryUntilSuccessful num_attempts="3">
+            <Sequence>
+              <RunSkill action_name="watch_pose"/>
+              <RunSkill action_name="follow_marker"/>
+            </Sequence>
+          </RetryUntilSuccessful>
+          <AlwaysSuccess/>
+        </Fallback>
+        <SubTree ID="Wait"/>
+      </Sequence>
+      <!-- case_2: home -->
+      <Sequence>
+        <RunSkill action_name="home_pose"/>
+        <SubTree ID="Wait"/>
+      </Sequence>
+      <!-- どれにも当てはまらないとき -->
+      <SubTree ID="Wait"/>
+    </Switch2>
+  </BehaviorTree>
+
+  <!-- mode が変わるまで何もせずに待つ（ずっと RUNNING を返す） -->
+  <BehaviorTree ID="Wait">
+    <KeepRunningUntilFailure>
+      <AlwaysSuccess/>
+    </KeepRunningUntilFailure>
+  </BehaviorTree>
+
+</root>

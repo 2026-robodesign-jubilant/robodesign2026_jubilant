@@ -3,7 +3,8 @@
 CRANE-X7 + RealSense D435 / ROS 2 Jazzy / Docker
 
 チームのワークスペースを組み立てるリポジトリ。各機能は別のリポジトリで開発し、ここでは
-**どのリポジトリのどのバージョンを使うか**（`team.repos`）と、実行環境（Docker）だけを持つ。
+**どのリポジトリのどのバージョンを使うか**（`team.repos`）、実行環境（Docker）、
+それらをまとめて起動する launch・パラメータ・BT の木（`ros2_ws/src/jubilant_bringup`）だけを持つ。
 
 | リポジトリ | 役割 |
 |---|---|
@@ -73,14 +74,46 @@ source /workspace/install/setup.bash
 
 ## 動かす（コンテナ内）
 
-ロボット無しで BT を試す:
+起動の設定は `ros2_ws/src/jubilant_bringup`（このリポジトリで管理するパッケージ）にある。
+
+| launch | 起動するもの |
+|---|---|
+| `robot.launch.py` | ロボット（ros2_control）・MoveIt（move_group）・D435。D435 は IR（infra1）を出し、IR プロジェクタを消す |
+| `aruco.launch.py` | aruco_follower のスキル（`arm_skill_server`、ArUco 検出、`card_tf`）と BT（木 `trees/aruco_follow.xml`） |
+| `sim_aruco.launch.py` | ロボット・カメラ無しで、`aruco.launch.py` と同じ木を試す（模擬ハードウェアと偽のカード） |
+
+### カード（四隅マーカ 4 個）の中心へ正対する
+
+読むカードは ocr リポジトリの `ocr_recognizer/test_docs/card/corner0.pdf`（ArUco `DICT_4X4_50`、ID 1〜4、30 mm）。
+4 個のマーカがすべて見えている前提で、カメラ（D435 の IR）の光軸をカードの中心へ向ける。
 
 ```bash
-ros2 launch manipulator_bt_mocks mock_demo.launch.py
+# 端末 1: ロボットと D435
+ros2 launch jubilant_bringup robot.launch.py port_name:=/dev/ttyUSB0
+# 端末 2: スキルと BT
+ros2 launch jubilant_bringup aruco.launch.py
+# 端末 3: 切り替える
+ros2 topic pub -1 /bt/mode std_msgs/msg/String "{data: follow}"   # 待機姿勢からカードを探して正対する
+ros2 topic pub -1 /bt/mode std_msgs/msg/String "{data: home}"     # home へ戻る
 ```
 
-実機で ArUco マーカを追従する手順は
-[aruco_follower の README](https://github.com/2026-robodesign-jubilant/aruco_follower#実行コンテナ内) を参照。
+ロボット無しで試す（偽のカードは引数で傾けられる）:
+
+```bash
+ros2 launch jubilant_bringup sim_aruco.launch.py card_roll_deg:=20 card_yaw_deg:=30
+ros2 topic pub -1 /bt/mode std_msgs/msg/String "{data: follow}"
+```
+
+実機で最初に確かめること（D435 の IR の設定）:
+
+```bash
+ros2 topic hz /camera/infra1/image_rect_raw              # IR が出ている
+ros2 param get /camera depth_module.emitter_enabled       # 0（IR プロジェクタが消えている）
+ros2 run tf2_ros tf2_echo camera_infra1_optical_frame card_center   # カードが見えているとき、x と y がほぼ 0
+```
+
+仕組み（カードの中心の求め方、カメラで狙う設定）は
+[aruco_follower の README](https://github.com/2026-robodesign-jubilant/aruco_follower#カード四隅マーカ-4-個の中心へ正対する) を参照。
 
 ## 取り込むリポジトリを更新する
 
