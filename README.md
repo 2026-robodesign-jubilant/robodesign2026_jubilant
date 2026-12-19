@@ -180,34 +180,134 @@ ros2 topic pub -r 10 /wake std_msgs/msg/Empty "{}"  # 手振りの代わりに�
 
 ### 実機で動かす
 
-毎回の準備:
+最初はスキルを 1 つずつ確かめてから（手順 5）、BT に任せる（手順 6）。
 
-1. ホストで、USB シリアルの待ち時間を 1 ms にする（しないと 200 Hz の制御が間に合わない）
-   ```bash
-   echo 1 | sudo tee /sys/bus/usb-serial/devices/ttyUSB0/latency_timer
-   ```
-2. Claude の API キーを、`docker compose up` する端末で export しておく（ocr・stamp が使う。ファイルには書かない）。
-   コンテナを先に起動していたら、export したあと `docker compose up -d --force-recreate main` で作り直す
-   ```bash
-   read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
-   ```
-3. 音声合成の VOICEVOX ENGINE を起動する（デスクトップ版の VOICEVOX とは同時に起動できない）
-   ```bash
-   docker compose up -d voicevox
-   ```
-4. はんこ置き場: ロボットの左前、根元から約 25 cm（stamp の `stand_pose` の手の真下）に、はんこを印面を下にして立てる。
-   初めて置き場を決めるときは、はんこを手に持たせてから `return_stamp` を呼ぶと机に置かれるので、そこに印を付ける
-   （詳しくは [stamp の README](https://github.com/2026-robodesign-jubilant/stamp#はんこ置き場use_stand)）
-5. カードの表面の高さ（`base_link` 基準 [m]）を測っておく（`paper_z` に渡す）
+#### 1. 用意するもの
 
-コンテナの中で起動する:
+- CRANE-X7（USB は `/dev/ttyUSB0`）と、手先の D435（USB 3 のポートに挿す）
+- カード（ocr の `ocr_recognizer/test_docs/card/corner0.pdf` を印刷したもの）と、はんこ
+- Claude の API キー（[Claude Console](https://platform.claude.com) の API Keys で作る。Billing にクレジットが要る）
+- CRANE-X7 には非常停止ボタンが無い。動かしている間は、電源にすぐ手が届くところにいる
+
+#### 2. ホストの準備（毎回、同じ端末で続けて）
+
+API キーはその端末の環境変数から、コンテナを作るときに渡る。**キーの export から `docker compose up` までは同じ端末で行う。**
+
+① USB シリアルの待ち時間を 1 ms にする（しないと 200 Hz の制御が間に合わない。USB を挿し直すと元に戻る）
 
 ```bash
-# 端末 1: ロボット・move_group・D435
-ros2 launch jubilant_bringup robot.launch.py port_name:=/dev/ttyUSB0
-# 端末 2: 全員のスキルと BT（BT は 10 秒後に動き出す）
-ros2 launch jubilant_bringup full.launch.py camera_model_confirmed:=true paper_z:=0.0
+echo 1 | sudo tee /sys/bus/usb-serial/devices/ttyUSB0/latency_timer
 ```
+
+`cat /sys/bus/usb-serial/devices/ttyUSB0/latency_timer` が `1` なら設定できている。ファイルが無いと言われたら、`ls /dev/ttyUSB*` で USB の名前を確かめる。
+
+② チームのリポジトリへ移り、Claude の API キーを入れる（実行すると入力待ちになるので、キーを貼って Enter。画面には出ない。
+`export ANTHROPIC_API_KEY=...` と直接書くと、キーがシェルの履歴に残る）
+
+```bash
+cd ~/Documents/dp3_jubilant/robodesign2026_jubilant
+read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
+```
+
+確かめる（キーは画面に出さない）:
+
+```bash
+printenv ANTHROPIC_API_KEY | wc -c    # 100 前後なら入っている。0 か 1 なら入っていない
+curl -s https://api.anthropic.com/v1/models -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01" | head -c 300; echo
+```
+
+2 つ目はモデルの一覧を取るだけで料金はかからない。`{"data":[{"type":"model",...` で始まればキーは有効、
+`authentication_error` ならキーの貼り間違い。クレジットの残高はこれでは分からない（足りないと `read_card` が失敗する）。
+
+③ RViz を表示できるようにし、コンテナと VOICEVOX ENGINE を起動する（デスクトップ版の VOICEVOX は閉じておく）
+
+```bash
+xhost +local:docker
+docker compose up -d --force-recreate main
+docker compose up -d voicevox
+```
+
+`--force-recreate` は、前にキー無しで作ったコンテナを作り直すため。確かめる:
+
+```bash
+docker compose exec main bash -c 'printenv ANTHROPIC_API_KEY | wc -c'   # ② と同じ数ならコンテナに渡っている
+curl -s localhost:50021/version; echo                                     # 版が返れば VOICEVOX が動いている
+```
+
+④ コンテナに入る（端末を増やすときも同じ）。リポジトリを更新したときだけ、中で `colcon build --symlink-install` する
+
+```bash
+docker compose exec main bash
+```
+
+#### 3. ロボットと D435 を起動する（コンテナの端末 1）
+
+```bash
+ros2 launch jubilant_bringup robot.launch.py port_name:=/dev/ttyUSB0
+```
+
+別の端末で確かめる:
+
+```bash
+ros2 topic hz /camera/infra1/image_rect_raw          # IR が出ている（ArUco 用）
+ros2 topic hz /camera/color/image_raw                # カラーが出ている（ocr・stamp・手振り用）
+ros2 param get /camera depth_module.emitter_enabled   # 0（IR プロジェクタが消えている）
+```
+
+端末 1 に、制御周期が間に合わない（overrun）警告が出続けていないことも見る（出続けるなら ① を確かめる）。
+
+#### 4. はんこ置き場とカードの高さ
+
+- **はんこ置き場**: ロボットの左前、根元から約 25 cm（`base_link` から見て、だいたい (0.12, 0.21) m）に、はんこを印面を下にして立てる。
+  正確な位置は、手順 5 の「置き場の印付け」で決める
+- **カードの高さ（`paper_z`）**: ロボットと同じ机に置くなら 0.0 のまま。手順 5 でカードを見せたとき
+  `ros2 run tf2_ros tf2_echo base_link card_center` の z がほぼカードの表面の高さなので、ずれていれば `paper_z:=` で渡して起動し直す
+
+#### 5. スキルを 1 つずつ試す（コンテナの端末 2・3）
+
+BT を止めたまま（`bt_delay` を大きくすると、その間 BT は動かない）、遅い速さでスキルだけ起動する:
+
+```bash
+ros2 launch jubilant_bringup full.launch.py camera_model_confirmed:=true velocity_scale:=0.1 bt_delay:=100000
+```
+
+`ros2 action list | grep -E "watch_pose|read_card|stamp_card|sleep_motion"` でスキルがそろっているか見る。
+スキルは次の形で呼ぶ（`<スキル名>` を入れ替える。途中で Ctrl-C を押すと取り消し）:
+
+```bash
+ros2 action send_goal /<スキル名> manipulator_bt_msgs/action/RunSkill "{}" --feedback
+```
+
+| 順番 | 呼ぶもの | 確かめること |
+|---|---|---|
+| 1 | `watch_pose` | 待機姿勢へ動く |
+| 2 | （カードを置く） | ロボットから見て文字が正しい向きで、カメラの前の机に置く。`ros2 topic echo /bt/card_visible` と `/bt/card_toward_robot` が両方 true |
+| 3 | `follow_marker` | カードに正対する（`ros2 run tf2_ros tf2_echo camera_infra1_optical_frame card_center` の x・y がほぼ 0） |
+| 4 | `read_card` → `speak_card` | 読んで読み上げる（Claude の料金がかかる。音が出る） |
+| 5 | `find_stamp_field` | Claude で押印欄を探し、押す位置の TF `target_0` が出る |
+| 6 | 置き場の印付け（初回だけ） | 下を参照 |
+| 7 | `take_stamp` → `stamp_card` → `return_stamp` | 置き場から取り、5 で見つけた欄に押し、置き場へ戻す |
+| 8 | `sleep_motion` | 眠気が 0.6 未満ならすぐ成功。眠らせて試すなら、止まったまま約 1 分待つ（`ros2 topic echo /sleep_state` が asleep）。呼んでからカメラの前で手を振ると起きて成功 |
+
+**置き場の印付け（初回だけ）**: グリッパを開いて（`position` は rad、0.52 が約 30°）はんこを指の間に持たせ、
+値を小さくして少しずつ閉じて軽く握らせる（押す前に `stamp_card` が自分で握り直す）。そのあと `return_stamp` を呼ぶと、
+机に当たるまで下ろして置くので、置いた位置に印を付ける（置き場にはインクが付くので、紙かテープを貼っておく）。
+
+```bash
+ros2 action send_goal /crane_x7_gripper_controller/gripper_cmd control_msgs/action/ParallelGripperCommand "{command: {name: [crane_x7_gripper_finger_a_joint], position: [0.52]}}"
+```
+
+#### 6. BT で通す
+
+`bt_delay` を外して（既定の 10 秒）起動し直す。最初は遅い速さで:
+
+```bash
+ros2 launch jubilant_bringup full.launch.py camera_model_confirmed:=true velocity_scale:=0.1
+```
+
+- 待機姿勢へ行ったあと、カードを置くと 正対 → 読む → 読み上げ → 押印 → 待機姿勢 → カードを取り除くのを待つ
+- カードを置かずに約 30 秒たつと うとうとして眠気モーションに入る。手を振るか、カードを置くと終わる
+- 問題が無ければ、`velocity_scale` を既定の 0.2 に戻す
 
 `camera_model_confirmed:=true` を付けないと、眠気モーションは動かない（sleep-model の安全のための確認）。
 
@@ -219,7 +319,7 @@ ros2 launch jubilant_bringup full.launch.py camera_model_confirmed:=true paper_z
 | `hover_offset` | 0.25 | カードからカメラまでの距離 [m] |
 | `velocity_scale` | 0.2 | アームの速さ（最大に対する割合）。最初は小さくして試す |
 | `add_floor` | false | 眠気モーションの床を move_group に入れる（はんこを紙に押す動きと干渉するため false） |
-| `add_tip_boxes` | false | 眠気モーションの先端の箱を move_group に入れる |
+| `add_tip_boxes` | false | 眠気モーションの先端の箱を move_group に入れる（true だと待機姿勢からどの計画も通らない） |
 | `tree_file` | `trees/full_flow.xml` | 実行する木 |
 | `bt_delay` | 10.0 | BT の起動を遅らせる時間 [s] |
 
@@ -231,11 +331,29 @@ ros2 topic echo /sleep_state          # awake・drowsy・asleep
 ros2 topic echo /bt/card_visible      # カードが見えているか（stamp が出す）
 ```
 
-**`full.launch.py` と同時に起動しないもの**: `aruco.launch.py`（`arm_skill_server` と BT が 2 つになる）、
-ocr の `ocr_node`（同じカードを 2 回読み、Claude の料金も 2 回かかる）、sleep-model の `sleep_expression`・
-`hardware_sleep_expression`（自分でアームを動かす）、stamp の `press_stamp_server` の単独起動。
+端末 2 には、BT が呼んだスキルが `[RunSkill] 〜 を開始`・`〜: 成功` のように出る。
 
-実機ではまだ確かめていないこと（カメラの合わせ方、はんこ置き場の指の開閉など）は
+#### 7. 止める
+
+① カードを置いていない（BT が待っている）間に、アームを休めの姿勢（`home`）へ動かす。立てた姿勢のまま止めると、力が抜けて腕が倒れることがある
+
+```bash
+ros2 action send_goal /home_pose manipulator_bt_msgs/action/RunSkill "{}"
+```
+
+② 端末 2（`full.launch.py`）、端末 1（`robot.launch.py`）の順に Ctrl-C で止める。使い終わったら `docker compose stop voicevox`。
+
+#### 気をつけること
+
+- **`full.launch.py` と同時に起動しないもの**: `aruco.launch.py`（`arm_skill_server` と BT が 2 つになる）、
+  ocr の `ocr_node`（同じカードを 2 回読み、Claude の料金も 2 回かかる）、sleep-model の `sleep_expression`・
+  `hardware_sleep_expression`（自分でアームを動かす）、stamp の `press_stamp_server` の単独起動
+- 眠気モーションの先端の箱は入れていない（`add_tip_boxes:=false`）。手先のライトや大きい指との干渉は見ていないので、
+  最初の眠気モーションは手を添えられる距離で見る
+- LED は `full.launch.py` では有効にしていない
+- API キーはファイルに書かない・commit しない・チャットに貼らない。漏れたら Console で削除して作り直す
+
+実機ではまだ確かめていないこと（カメラの合わせ方、はんこ置き場の指の開閉、200 Hz での眠気モーションなど）は
 [docs/integration/issue_log.md](docs/integration/issue_log.md) にある。
 
 ## 取り込むリポジトリを更新する
