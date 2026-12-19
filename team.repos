@@ -1,5 +1,8 @@
 # チームのワークスペースを組み立てるリポジトリの一覧。
-#   vcs import ros2_ws/src < team.repos
+#   vcs import ros2_ws/src/external < team.repos
+#
+# ros2_ws/src/external/ はこのリポジトリでは管理しない（.gitignore 済み）。colcon は ros2_ws/src の下を
+# 深くまで探すので、external の中のパッケージもそのままビルドされる。
 #
 # crane_x7 はここで1回だけ固定する。各リポジトリの中に同じものを置くと、
 # colcon が Duplicate package names で止まる。

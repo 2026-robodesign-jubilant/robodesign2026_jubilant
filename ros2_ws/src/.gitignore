@@ -1,8 +1,7 @@
-# team.repos で取り込むリポジトリ。中身はそれぞれのリポジトリで管理する
-crane_x7_ros/
-crane_x7_description/
-aruco_follower/
-manipulator_BehaviorTreeController/
+# team.repos で取り込むリポジトリ（vcs import ros2_ws/src/external < team.repos）。中身はそれぞれのリポジトリで管理する
+# vcs import は取り込み先が無いと止まるので、external/ は README.md だけを入れて残す
+external/*
+!external/README.md
 
 __pycache__/
 *.pyc

@@ -15,12 +15,24 @@ CRANE-X7 + RealSense D435 / ROS 2 Jazzy / Docker
 ## セットアップ（初回のみ）
 
 ```bash
-vcs import ros2_ws/src < team.repos
+vcs import ros2_ws/src/external < team.repos
 docker compose build base && docker compose build main
 ```
 
-`ros2_ws/src` に取り込んだリポジトリは `.gitignore` 済み。各リポジトリの中で普段どおり
-ブランチを切り、commit・push する（このリポジトリには入らない）。
+取り込んだリポジトリは `ros2_ws/src/external/` に入る（`.gitignore` 済み）。このリポジトリが管理する
+`ros2_ws/src/jubilant_bringup` と分けるため。各リポジトリの中で普段どおりブランチを切り、commit・push する
+（このリポジトリには入らない）。colcon は `ros2_ws/src` の下を深くまで探すので、ビルドの手順は変わらない。
+
+**`ros2_ws/src` の直下に取り込んでいた人へ**（2026-12-19 に `external/` へ移した）: 直下に残ったままだと、
+同じパッケージが 2 つになり colcon が `Duplicate package names` で止まる。移してから、前のビルドを消す
+（`--symlink-install` のリンクが前の場所を指しているため）。
+
+```bash
+mkdir -p ros2_ws/src/external
+mv ros2_ws/src/{aruco_follower,manipulator_BehaviorTreeController,crane_x7_ros,crane_x7_description} ros2_ws/src/external/
+vcs import ros2_ws/src/external < team.repos   # 新しく足したリポジトリ（ocr・stamp・crane-x7-sleep-model）を取り込む
+# コンテナの中で: rm -rf /workspace/build /workspace/install（ボリュームの中身を消す）
+```
 
 **取り込んだリポジトリの中にある `.repos`（aruco_follower の `main.repos` など）は使わない。**
 単体で開発するためのもので、ここで使うと crane_x7 が二重に入り、colcon が
@@ -120,18 +132,18 @@ ros2 run tf2_ros tf2_echo camera_infra1_optical_frame card_center   # カード�
 全リポジトリをまとめて最新にする:
 
 ```bash
-vcs pull ros2_ws/src
+vcs pull ros2_ws/src/external
 ```
 
 全リポジトリの状態をまとめて見る:
 
 ```bash
-vcs status ros2_ws/src
+vcs status ros2_ws/src/external
 ```
 
 動作を確認した組み合わせができたら、`team.repos` の `version` を各リポジトリのタグかコミットに
 書き換えて PR を出す。いまの組み合わせは次のコマンドで書き出せる:
 
 ```bash
-vcs export --exact ros2_ws/src
+vcs export --exact ros2_ws/src/external
 ```
