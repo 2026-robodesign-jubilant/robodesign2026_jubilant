@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  チームの流れ（docs/BT_state_transition.md）を 1 本にした木。
+
+    カードが置かれたら: 待機姿勢 → 正対 → 読む → 読み上げる → 押印欄があれば はんこを取る → 押す → 戻す
+                        → 待機姿勢 → カードが取り除かれるのを待つ
+    カードが無い間に眠気が sleep_threshold 以上なら: 眠気モーション（起きたら終わる）
+                        眠気モーションの途中でカードが置かれたら、眠気モーションを取り消してカードを扱う
+
+  使うスキル（どれも RunSkill。アームを動かさないものは resource="" を付ける）:
+    aruco_follower … watch_pose・follow_marker
+    ocr            … read_card・speak_card・say_stamp_start・say_stamp_done・say_no_field・say_lost
+    stamp          … find_stamp_field・take_stamp・stamp_card・return_stamp
+    sleep-model    … sleep_motion
+
+  外部の変数（bt_executor の bool_inputs / float_inputs）:
+    {card_visible}・{card_toward_robot} … stamp の card_target_publisher が bt/card_visible・bt/card_toward_robot に流す
+    {drowsiness}                        … jubilant_bringup の bt_inputs が /drowsiness（Float32）を bt/drowsiness（Float64）に移す
+
+  stamp の trees/read_and_stamp.xml（ReBot-dev）を元に、眠気モーションを足した。
+-->
+<root BTCPP_format="4" main_tree_to_execute="Main">
+
+  <BehaviorTree ID="Main">
+    <Sequence>
+      <!-- 眠気モーションに入る眠気。drowsiness_node が drowsy にするのは 0.6 以上 -->
+      <Script code="sleep_threshold := 0.6"/>
+      <!-- 待機姿勢へ行けなくても木は終わらせない（HandleCard の始めでもう一度行く） -->
+      <ForceSuccess>
+        <RunSkill action_name="watch_pose"/>
+      </ForceSuccess>
+      <Repeat num_cycles="-1">
+        <Sequence>
+          <SubTree ID="WaitForCard" _autoremap="true"/>
+          <!-- 途中で失敗しても木は終わらせない。ひとこと言って待機姿勢に戻り、次のカードを待つ -->
+          <Fallback>
+            <SubTree ID="HandleCard" _autoremap="true"/>
+            <RunSkill action_name="say_lost" resource=""/>
+            <AlwaysSuccess/>
+          </Fallback>
+          <ForceSuccess>
+            <RunSkill action_name="watch_pose"/>
+          </ForceSuccess>
+          <SubTree ID="WaitForCardRemoved" _autoremap="true"/>
+        </Sequence>
+      </Repeat>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- カードを 1 枚扱う: 待機姿勢 → 正対 → 読む → 読み上げる → 押印欄があれば押す -->
+  <BehaviorTree ID="HandleCard">
+    <Sequence>
+      <!-- 眠気モーションのあとは睡眠姿勢にいるので、カメラがカードを向く待機姿勢から始める -->
+      <RunSkill action_name="watch_pose"/>
+      <RunSkill action_name="follow_marker"/>
+      <RetryUntilSuccessful num_attempts="2">
+        <RunSkill action_name="read_card" resource=""/>
+      </RetryUntilSuccessful>
+      <RunSkill action_name="speak_card" resource=""/>
+      <IfThenElse>
+        <RunSkill action_name="find_stamp_field" resource=""/>
+        <Sequence>
+          <RunSkill action_name="say_stamp_start" resource=""/>
+          <RunSkill action_name="take_stamp"/>
+          <!-- 押すのに失敗しても、はんこは置き場へ戻す -->
+          <IfThenElse>
+            <RunSkill action_name="stamp_card"/>
+            <Sequence>
+              <RunSkill action_name="return_stamp"/>
+              <RunSkill action_name="say_stamp_done" resource=""/>
+            </Sequence>
+            <Sequence>
+              <RunSkill action_name="return_stamp"/>
+              <AlwaysFailure/>
+            </Sequence>
+          </IfThenElse>
+        </Sequence>
+        <RunSkill action_name="say_no_field" resource=""/>
+      </IfThenElse>
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- カードが置かれるまで待つ。待つ間に眠くなったら眠気モーションをする -->
+  <BehaviorTree ID="WaitForCard">
+    <RetryUntilSuccessful num_attempts="-1">
+      <Sequence>
+        <Sleep msec="300"/>
+        <Fallback>
+          <ScriptCondition code="card_visible == true &amp;&amp; card_toward_robot == true"/>
+          <!-- 眠気モーションは、起きて終わっても、カードで取り消されても、もう一度待つ（Retry に戻る） -->
+          <Sequence>
+            <ScriptCondition code="drowsiness &gt;= sleep_threshold"/>
+            <ReactiveSequence>
+              <ScriptCondition code="card_visible == false || card_toward_robot == false"/>
+              <RunSkill action_name="sleep_motion"/>
+            </ReactiveSequence>
+            <AlwaysFailure/>
+          </Sequence>
+        </Fallback>
+      </Sequence>
+    </RetryUntilSuccessful>
+  </BehaviorTree>
+
+  <!-- いまのカードが取り除かれるか、向きを戻されるまで待つ（同じカードを 2 回読まないため） -->
+  <BehaviorTree ID="WaitForCardRemoved">
+    <RetryUntilSuccessful num_attempts="-1">
+      <Sequence>
+        <Sleep msec="300"/>
+        <ScriptCondition code="card_visible == false || card_toward_robot == false"/>
+      </Sequence>
+    </RetryUntilSuccessful>
+  </BehaviorTree>
+
+</root>
