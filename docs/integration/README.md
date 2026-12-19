@@ -19,7 +19,7 @@ https://github.com/2026-robodesign-jubilant/robodesign2026_jubilant/blob/main/do
 
 **どの指示書の作業も済んでいて、`team.repos` に入っている。指示書は依頼した時点の記録として残しているので、もう一度 Claude Code に渡さないこと。**
 実際にできた形が指示書と違うところは、各指示書の冒頭の「いまの状態」と、下の「5. スキルの一覧」に書いた。
-全スキルを 1 本の木でつないで評価した結果と、残っている問題は [full_flow_evaluation.md](full_flow_evaluation.md) にある。
+全スキルを 1 本の木でつないで評価した結果は [full_flow_evaluation.md](full_flow_evaluation.md)、残っている問題と対応は [issue_log.md](issue_log.md) にある。
 
 この README は、どの指示書からも参照する **チーム共通の約束** を書く。
 

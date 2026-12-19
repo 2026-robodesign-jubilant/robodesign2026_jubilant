@@ -99,8 +99,8 @@ graph TD
   - aruco の方法（チームの `aruco.launch.py`）: `marker_frame:=card_center`、IR、`approach_yaw:=90`、`hover_offset:=0.25`。カードの上に来るのは IR カメラ
   - stamp の方法（stamp の PR #7 の `read_and_stamp.xml`・README）: `marker_frame:=card_view`、`hover_offset:=0.30`。`card_view` は `card_center` を面内で 90° 回し、
     カメラの取り付け位置のぶんずらした点で、カラーカメラが紙の中心の上に来て、長い辺が画像の横になる（モックの腕と仮想カメラでのみ確認されている）
-- `full.launch.py` は aruco の方法にし、stamp 側を `center_frame:=stamp_card_center` にした（stamp のブランチで足した引数）。
-  `stamp_card_center` は誰も使っていないので、aruco の方法に決まれば `center_frame:=''`（`card_center` も `card_view` も出さない）のほうがすっきりする
+- `full.launch.py` は aruco の方法にし、最初は stamp 側を `center_frame:=stamp_card_center` にしていた（stamp の PR #8 で足した引数）。
+  2026-12-19 に aruco の方法に決め、`center_frame:=''`（stamp は `card_center` も `card_view` も出さない）にした（[issue_log.md](issue_log.md) の 5）
 - stamp の方法に決まれば、`arm_skill_server` を `use_card:=false marker_frame:=card_view hover_offset:=0.30` で起動し、`card_tf` は使わない。
   その場合、マーカが欠けたときに stamp 側が出すのをやめるか、`approach_yaw` が合うか（`card_view` は既定の -90° を前提にしている）を確かめる
 - どちらにするかは aruco と stamp の持ち主で決める（問題 5 とつながっている）
