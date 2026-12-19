@@ -24,12 +24,14 @@
 - 傾けた偽のカードの中心へ、カメラの光軸を向けて正対する（チームの `jubilant_bringup` の `sim_aruco.launch.py`）
 
 チームの設定（IR の topic、`card_center`、`view_link` など）は `jubilant_bringup` の `aruco.launch.py` が渡すので、
-このリポジトリでは変えなくてよい。残っているのは次の1つ。
+このリポジトリでは変えなくてよい。
 
-1. `ros2_ws_main/main.repos` の `manipulator_BehaviorTreeController` が、古いコミット（`184e55f`）を指している。
-   取り消しが計画中に届いたときにアームが止まらない問題は、BT リポジトリの `43e144a` 以降の `SkillServer` で直っている
+下の「やること」は済んでいる（2026-12-19 時点の main で、`main.repos` の BT は `43e144a`）。**もう一度 Claude Code に渡さないこと。**
 
-## やること
+- **決まっていないこと**: stamp の `card_target_publisher` も TF `card_center` を出す。どちらが出すか、`follow_marker` で IR とカラーの
+  どちらのカメラをカードの上に持っていくかは、stamp の持ち主と決める（[full_flow_evaluation.md](full_flow_evaluation.md) の問題 3）
+
+## やること（済み）
 
 1. `main.repos` の `manipulator_BehaviorTreeController` の `version` を `43e144a` 以降（その時点の main の最新コミット）に更新する
 

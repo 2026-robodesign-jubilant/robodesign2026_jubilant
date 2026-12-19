@@ -10,12 +10,16 @@ https://github.com/2026-robodesign-jubilant/robodesign2026_jubilant/blob/main/do
 の指示に従って、このリポジトリを書き換えて
 ```
 
-| リポジトリ | 指示書 | 主な変更 |
+| リポジトリ | 指示書 | 状態（2026-12-19） |
 |---|---|---|
-| [aruco_follower](https://github.com/2026-robodesign-jubilant/aruco_follower) | [aruco_follower.md](aruco_follower.md) | ほぼ済み。BT の版の固定を更新し、カードを追う設定を確かめる |
-| [ocr](https://github.com/2026-robodesign-jubilant/ocr) | [ocr.md](ocr.md) | 無くなった `manipulator_skill_msgs` への依存を外し、「読んで読み上げる」スキルにする |
-| [stamp](https://github.com/2026-robodesign-jubilant/stamp) | [stamp.md](stamp.md) | 探す・押すを RunSkill の形のスキルにする |
-| [crane-x7-sleep-model](https://github.com/2026-robodesign-jubilant/crane-x7-sleep-model) | [crane-x7-sleep-model.md](crane-x7-sleep-model.md) | 同梱の crane_x7_ros を外す、ROS のパッケージにする、眠気モーションをスキルにする |
+| [aruco_follower](https://github.com/2026-robodesign-jubilant/aruco_follower) | [aruco_follower.md](aruco_follower.md) | 済み（main。BT の版の固定を `43e144a` に更新） |
+| [ocr](https://github.com/2026-robodesign-jubilant/ocr) | [ocr.md](ocr.md) | PR #7（未マージ）。スキルは `read_aloud` ではなく `read_card`・`speak_card`・`say_<名前>` に分けた。前の文章が残る不具合の修正は PR #8 |
+| [stamp](https://github.com/2026-robodesign-jubilant/stamp) | [stamp.md](stamp.md) | PR #7（未マージ）。スキルは `find_stamp_field`・`take_stamp`・`stamp_card`・`return_stamp`。チームの構成で使う引数は PR #8 |
+| [crane-x7-sleep-model](https://github.com/2026-robodesign-jubilant/crane-x7-sleep-model) | [crane-x7-sleep-model.md](crane-x7-sleep-model.md) | 持ち主のブランチ `feat/wave-realsense-ros`（同梱をやめてパッケージにした、PR なし）と、その上の `sleep_motion` の PR #1（未マージ） |
+
+**どの指示書の作業も済んでいる（PR は未マージのものがある）。指示書は依頼した時点の記録として残しているので、もう一度 Claude Code に渡さないこと。**
+実際にできた形が指示書と違うところは、各指示書の冒頭の「いまの状態」と、下の「5. スキルの一覧」に書いた。
+全スキルを 1 本の木でつないで評価した結果と、残っている問題は [full_flow_evaluation.md](full_flow_evaluation.md) にある。
 
 この README は、どの指示書からも参照する **チーム共通の約束** を書く。
 
@@ -27,8 +31,8 @@ https://github.com/2026-robodesign-jubilant/robodesign2026_jubilant/blob/main/do
 graph LR
   subgraph 各メンバーのリポジトリ（スキル）
     A["aruco_follower<br/>follow_marker など"]
-    O["ocr<br/>read_aloud"]
-    S["stamp<br/>find_stamp_field / press_stamp"]
+    O["ocr<br/>read_card / speak_card / say_*"]
+    S["stamp<br/>find_stamp_field / take_stamp<br/>stamp_card / return_stamp"]
     Z["crane-x7-sleep-model<br/>sleep_motion<br/>＋ 眠気の計算（/drowsiness）"]
   end
   BT["bt_executor（チームの木）"] == RunSkill ==> A
@@ -43,7 +47,7 @@ graph LR
 
 1. ArUco（カードの四隅マーカ）を見つけて正対する（aruco_follower）
 2. カードを読んで、日本語で読み上げる（ocr）
-3. 押印欄を探して、はんこを押す（stamp）
+3. 押印欄を探して、はんこを取り、押して、戻す（stamp）。その前後の言葉は ocr の `say_*`
 4. カードを扱っていないときに眠気が一定以上なら、眠気モーションをする（crane-x7-sleep-model）
 
 「いつ・どれを動かすか」はチームの木（BT）が決める。各リポジトリは「呼ばれたら1回の動作をして、成否を返す」スキルを提供するだけ。
@@ -58,8 +62,7 @@ graph LR
 - C++（MoveGroupInterface）: [references/cpp.md](https://github.com/2026-robodesign-jubilant/manipulator_BehaviorTreeController/blob/main/.claude/skills/convert-to-bt-skill/references/cpp.md)
 - 人間向けの解説: [docs/usage.md](https://github.com/2026-robodesign-jubilant/manipulator_BehaviorTreeController/blob/main/docs/usage.md)
 
-**注意**: 今の手引きとサンプルの Python 版は MoveItPy を使っている。チームでは MoveItPy を使わないので（下の 4）、
-Python でアームを動かすときは、手引きの MoveItPy の部分を move_group のアクション・サービスに置き換える。
+手引きとサンプルの Python 版は、BT リポジトリの main（`1958ab6`）で、MoveItPy ではなく move_group（`MoveGroupClient`）を使う形になっている（下の 4）。
 
 **Claude Code へ**: 作業を始める前に、BT リポジトリを作業中のワークスペースの `src/` に clone し、
 `src/manipulator_BehaviorTreeController/.claude/skills/convert-to-bt-skill/SKILL.md` と、言語に合う `references/` を読んでから手を付けること。
@@ -108,10 +111,17 @@ Python でアームを動かすときは、手引きの MoveItPy の部分を mo
 | `watch_pose` | aruco_follower | 使う | 待機姿勢に着いた | 計画・実行に失敗 |
 | `follow_marker` | aruco_follower | 使う | マーカに正対し、`settle_time` 動かずに済んだ | 見失った・正対できない・時間切れ |
 | `home_pose` | aruco_follower | 使う | home に着いた | 計画・実行に失敗 |
-| `read_aloud` | ocr | 使わない | カードを読み、読み上げ終えた | カードが見えない・Claude や音声合成の失敗 |
+| `read_card` | ocr | 使わない | カードを読み、文章を覚えた | カードが止まって見えない・信頼度が `min_confidence` 未満・Claude の失敗 |
+| `speak_card` | ocr | 使わない | 最後の `read_card` で読んだ文章を読み上げ終えた | 読んだ文章が無い（最後の `read_card` が失敗した）・音声合成の失敗 |
+| `say_<名前>` | ocr | 使わない | 決まった言葉（`stamp_start`・`stamp_done`・`no_field`・`lost`）を読み上げ終えた | 音声合成の失敗 |
 | `find_stamp_field` | stamp | 使わない | 押印欄を見つけ、TF `target_0` を出した | カードが見えない・欄が無い・Claude の失敗 |
-| `press_stamp` | stamp | 使う | `target_0` に押して持ち上げ、待機姿勢に戻った | TF が無い・届かない・押せない |
-| `sleep_motion` | crane-x7-sleep-model | 使う | 起きた（`/sleep_state` が `awake` に戻った） | 姿勢の計画・軌道の実行に失敗 |
+| `take_stamp` | stamp | 使う | はんこを置き場から取った（`use_stand:=false` なら何もせず成功） | 計画・実行に失敗 |
+| `stamp_card` | stamp | 使う | `target_0` に押して持ち上げ、待機姿勢に戻った | TF が無い・届かない・押せない |
+| `return_stamp` | stamp | 使う | はんこを置き場へ戻し、待機姿勢に戻った（`use_stand:=false` なら何もせず成功） | 計画・実行に失敗 |
+| `sleep_motion` | crane-x7-sleep-model | 使う | 起きて（`/sleep_state` が `awake` に戻って）、元の姿勢へ戻った。呼ばれたとき起きていればすぐ成功 | 姿勢の計画・軌道の実行に失敗、入力が途切れた |
+
+最初の依頼の `read_aloud`（ocr）と `press_stamp`（stamp）は、上のように分けた。読む・読み上げる・言葉を挟む順番と、失敗したときの後始末を、木の側で決めるため。
+stamp の `press_stamp` は、スキル `stamp_card` が中継する、stamp の中のアクション（`PressStamp` 型）の名前として残っている。
 
 アームを使わないスキルは、木で `<RunSkill action_name="..." resource=""/>` として呼ぶ（アームの使用中でも動ける）。
 
@@ -123,15 +133,18 @@ Python でアームを動かすときは、手引きの MoveItPy の部分を mo
 
 各メンバーはやらなくてよい。
 
-- `team.repos` に ocr・stamp・crane-x7-sleep-model を足す
+- `team.repos` に ocr・stamp・crane-x7-sleep-model を足す（まだ。各 PR がマージされてから、main のコミットに固定する。[full_flow_evaluation.md](full_flow_evaluation.md) の問題 4）
 - 全体を起動する launch と木（XML）を書く。パラメータ（画像 topic、マーカの大きさなど）はここで渡す
-- `/drowsiness`（`std_msgs/Float32`）を木の変数として読めるようにする（今の `bt_executor` は `Float64` しか読まないので、BT リポジトリ側で対応する）
+  （`jubilant_bringup` の `full.launch.py`・`sim_full.launch.py`・`trees/full_flow.xml`）
+- `/drowsiness`（`std_msgs/Float32`）を木の変数として読めるようにする（`jubilant_bringup` の `bt_inputs` が `bt/drowsiness`〔Float64〕に移す。BT リポジトリは変えていない）
 - Docker に、ocr と stamp が使う `anthropic` などの Python パッケージと VOICEVOX ENGINE を入れる
 
 ## 7. まだ決まっていないこと（チームで決める）
 
 指示書の中で「チームで決める」と書いたものは、Claude Code は推測で決めずに持ち主に聞くこと。
 
-- 眠気モーションに入る眠気のしきい値（木の中で決める）
+- 眠気モーションに入る眠気のしきい値（`full_flow.xml` では仮に 0.6。drowsiness_node が drowsy にする値）
+- TF `card_center` を aruco_follower と stamp のどちらが出すか。IR とカラーのどちらのカメラをカードの上に持っていくかの違い（[full_flow_evaluation.md](full_flow_evaluation.md) の問題 3）
+- 眠気モーションの先端の箱を、共有の move_group にどう入れるか（同じく問題 1）
 - 眠気の計算が「動くほど眠くなりにくい」作りなのを、当初の「動作量が多いと疲れて眠くなる」に合わせるか
 - はんこを最初にどうやって掴ませるか

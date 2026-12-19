@@ -160,8 +160,8 @@ graph TD
 
 - **11.** `sim_full.launch.py` は Ctrl-C から 8 秒では止まりきらないことがある。強制終了すると子のノードが残り、同じ `ROS_DOMAIN_ID` の次の試験に混ざる
   （action に応答が 2 つ返り、`unknown goal response` が出て失敗する）。試験ごとに `ROS_DOMAIN_ID` を変えるか、終わりを待つ
-- **12.** チームの文書（`docs/integration/README.md` のスキル一覧）は、`read_aloud`・`press_stamp` のまま。実際は `read_card`＋`speak_card`、`stamp_card`
-  （ocr・stamp の PR #7。読む・読み上げる順番は BT で管理する、と決めた）
+- **12.** チームの文書（`docs/integration/README.md` のスキル一覧）は `read_aloud`・`press_stamp` のままだった。実際は `read_card`＋`speak_card`、`stamp_card`
+  （ocr・stamp の PR #7。読む・読み上げる順番は BT で管理する、と決めた）。このブランチで、スキル一覧と各指示書の冒頭の「いまの状態」を直した
 - **13.** `/drowsiness` の Float32 は、BT リポジトリを変えずに `bt_inputs` で Float64 に移した
 - **14.** stamp の `hold_target` は、押印欄を見つけたあとカードが動かない前提
 - **15.** 手振りの MediaPipe の venv の場所（Docker では `ARM_CONTROL_ROOT=/opt/mediapipe`）を docker-compose に設定する必要がある

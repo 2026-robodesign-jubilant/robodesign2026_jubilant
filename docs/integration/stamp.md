@@ -5,6 +5,26 @@
 このファイルは、stamp リポジトリを開いた Claude Code への指示書。
 チーム共通の約束は [README.md](README.md) にあり、**先に読むこと**。特に「2. スキルの書き方」「3. 守ること」「5. スキルの一覧」。
 
+## いまの状態（2026-12-19）
+
+ReBot-dev の PR #7（`feat/run-skill`、未マージ）でスキル版ができている。**この指示書と違うところ**:
+
+- 押す動作は、C++ の `press_stamp` のスキル版ではなく、紙に当たるまで下ろす Python の `press_stamp_contact_server.py`（アクション名は同じ `press_stamp`）
+- RunSkill のスキルは `stamp_bt_skills.py` が出し、stamp の中のアクションを中継する: `find_stamp_field`（→ `find_field`）・
+  `stamp_card`（→ `press_stamp`）・`take_stamp`・`return_stamp`（→ `stamp_tool`。はんこ置き場から取る・戻す）。
+  RunSkill のスキル名は `press_stamp` ではなく `stamp_card`
+- `stamp_skills.launch.py` は `bt_skills:=true`（既定）でスキルも起動する。`publish_mount` もそこから渡せる
+- `card_target_publisher` は、`bt/card_visible`・`bt/card_toward_robot`（カードの有無と向き。木が使う）、
+  `follow_marker` 用の TF `card_view`、見つけた欄を覚えておく `hold_target` も出す
+- 取り消し: `stamp_card` は中継なので「持ち上げる前に `context.canceled()`」は当てはまらない。紙に当たったあとに取り消すと、
+  `press_stamp` 側が持ち上げて待機姿勢に戻ってから CANCELED を返す（模擬アームで確認）
+- チームの構成で使う引数（`center_frame`・`view_frame`・`init_pose`）と `stamp.repos` は、PR #8（`feat/team-integration` → `feat/run-skill`）
+- **決まっていないこと**: TF `card_center` を aruco_follower と stamp のどちらが出すか（[full_flow_evaluation.md](full_flow_evaluation.md) の問題 3）
+
+スキルの成否は [README.md](README.md) の「5. スキルの一覧」を見ること。
+
+**以下は依頼した時点の指示書（記録）。作業は済んでいるので、もう一度 Claude Code に渡さないこと。**
+
 ## このリポジトリの役割
 
 チームの流れの3番目。ocr がカードを読み上げたあと、カードの押印欄を探し、はんこを押す。

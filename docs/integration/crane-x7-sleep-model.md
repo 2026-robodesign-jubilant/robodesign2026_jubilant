@@ -5,6 +5,23 @@
 このファイルは、crane-x7-sleep-model リポジトリを開いた Claude Code への指示書。
 チーム共通の約束は [README.md](README.md) にあり、**先に読むこと**。特に「2. スキルの書き方」「3. 守ること」「5. スキルの一覧」。
 
+## いまの状態（2026-12-19）
+
+- 1・2 は、持ち主のブランチ `feat/wave-realsense-ros`（PR なし、未マージ）で済んでいる。**この指示書と違うところ**:
+  - crane_x7_ros は `.repos` ではなく **submodule** にした。チームは `--recursive` を付けずに取り込むので中身は空のままで、パッケージは重ならない
+    （[README.md](README.md) の「3. 守ること」の「submodule をチームで使わない」とは少し食い違う）
+  - パッケージ名は `arm_control`（`ament_cmake`）
+  - 手振りは Web カメラではなく、D435 のカラーも使える（`wave_webcam.launch.py camera:=external image_topic:=...`）。
+    下の 4 の「`/webcam/image_raw` のままでよい」は古い。チームの構成では `/camera/color/image_raw` を渡す
+- 3・4 は PR #1（`feat/sleep-motion-skill` → `feat/wave-realsense-ros`、未マージ）: `sleep_motion_server.py` と `sleep_model.launch.py`
+  - `sleep_motion` は、起きたら元の姿勢へ戻ってから成功で返す（持ち主に相談中）
+  - チームの URDF の D435（`camera_link`）と先端の箱が重なるので、`extra_touch_links` を足した
+  - **先端の箱が aruco の待機姿勢で上腕と重なり、共有の move_group でほかのスキルが計画できなくなる。** チームの launch では
+    `add_tip_boxes:=false` にしている（[full_flow_evaluation.md](full_flow_evaluation.md) の問題 1。持ち主に相談中）
+- 実機の 50 Hz は、チームの `robot.launch.py`（200 Hz）では効かない（同じく問題 10）
+
+**以下は依頼した時点の指示書（記録）。作業は済んでいるので、もう一度 Claude Code に渡さないこと。**
+
 ## このリポジトリの役割
 
 - 眠気の計算: `activity_monitor` → `drowsiness_node` → `/drowsiness`・`/sleep_state`。手振り（`/wake`）、LED もここ。
