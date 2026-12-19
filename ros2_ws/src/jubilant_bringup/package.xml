@@ -7,14 +7,22 @@
   <maintainer email="arukahole137@gmail.com">YamamotoSoya</maintainer>
   <license>Apache-2.0</license>
 
+  <exec_depend>arm_control</exec_depend>
   <exec_depend>crane_x7_aruco_pick</exec_depend>
+  <exec_depend>crane_x7_stamp</exec_depend>
   <exec_depend>crane_x7_control</exec_depend>
   <exec_depend>crane_x7_description</exec_depend>
   <exec_depend>crane_x7_moveit_config</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>manipulator_bt</exec_depend>
+  <exec_depend>manipulator_bt_py</exec_depend>
+  <exec_depend>ocr_skills</exec_depend>
+  <exec_depend>rclpy</exec_depend>
   <exec_depend>realsense2_camera</exec_depend>
+  <exec_depend>stamp_skill_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
 
   <export>

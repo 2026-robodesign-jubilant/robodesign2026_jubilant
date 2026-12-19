@@ -21,4 +21,10 @@ setup(
     maintainer_email='arukahole137@gmail.com',
     description='Team Jubilant bringup (robot, D435, skills and behavior trees)',
     license='Apache-2.0',
+    entry_points={
+        'console_scripts': [
+            'bt_inputs = jubilant_bringup.bt_inputs:main',
+            'sim_stand_ins = jubilant_bringup.sim_stand_ins:main',
+        ],
+    },
 )
