@@ -171,7 +171,7 @@ graph TD
 
 - 実機・D435 でのすべて（正対、カラーでの読み取り、押印の位置、カードの有無の合図、手振り）
 - 本物の Claude・VOICEVOX を使った通し（代役で置き換えた）
-- はんこ置き場（`use_stand:=true` の `take_stamp`・`return_stamp`）。今回は何もせずに成功する設定
+- はんこ置き場（`use_stand:=true` の `take_stamp`・`return_stamp`）の実機。評価のときは何もせずに成功する設定だった（2026-12-19 に既定を true にし、模擬で 1 枚通った。1 枚 約 58 秒）
 - LED（`led_serial_node`）、Groot での木の表示
 - `full.launch.py` の起動（`--show-args` とビルドだけ確認）
 

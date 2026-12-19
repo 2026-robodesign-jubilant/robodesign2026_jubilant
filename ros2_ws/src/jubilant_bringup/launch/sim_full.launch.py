@@ -47,6 +47,10 @@ def generate_launch_description():
         for name, value in card.items()
     ] + [
         DeclareLaunchArgument(
+            'use_stand', default_value='true',
+            description='はんこを置き場から取って、押したあと戻すか（stamp の take_stamp・return_stamp）。'
+                        'false なら はんこは人が手に持たせたまま'),
+        DeclareLaunchArgument(
             'k_up', default_value='0.1',
             description='眠くなる速さ（drowsiness_node。本番の既定は 0.03）。'),
         DeclareLaunchArgument(
@@ -86,6 +90,7 @@ def generate_launch_description():
             'paper_z': card_z,
             'fake_contact_sec': '1.0',      # 模擬の腕には力が無いので、1 秒で当たったことにする
             'use_gripper': 'false',
+            'use_stand': LaunchConfiguration('use_stand'),
             'init_pose': WATCH_POSE,
         }.items(),
     )

@@ -56,6 +56,10 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'paper_z', default_value='0.0', description='カードの表面の高さ（base_link 基準 [m]）。'),
         DeclareLaunchArgument(
+            'use_stand', default_value='true',
+            description='はんこを置き場から取って、押したあと戻すか（stamp の take_stamp・return_stamp）。'
+                        'false なら はんこは人が手に持たせたまま'),
+        DeclareLaunchArgument(
             'camera_model_confirmed', default_value='false',
             description='眠気モーション: 先端の衝突モデルが実物と合っていると確かめたか（false なら動かない）。'),
         DeclareLaunchArgument(
@@ -105,6 +109,7 @@ def generate_launch_description():
             # card_center は aruco_follower の card_tf（IR）が出す。stamp の card_center・card_view は出さない
             'center_frame': '',
             'paper_z': LaunchConfiguration('paper_z'),
+            'use_stand': LaunchConfiguration('use_stand'),
             'init_pose': WATCH_POSE,
         }.items(),
     )
