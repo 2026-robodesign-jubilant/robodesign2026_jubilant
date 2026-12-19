@@ -22,3 +22,20 @@ repositories:
     type: git
     url: https://github.com/2026-robodesign-jubilant/manipulator_BehaviorTreeController.git
     version: main
+  # read_card・speak_card・say_*（ocr_skills の skill_server）。main（PR #7・#8 のマージ後）
+  ocr:
+    type: git
+    url: https://github.com/2026-robodesign-jubilant/ocr.git
+    version: 0123728ead571a26cc8a427ddce678d46acdfda4
+  # find_stamp_field・take_stamp・stamp_card・return_stamp（crane_x7_stamp）。main（PR #7・#8 のマージ後）
+  stamp:
+    type: git
+    url: https://github.com/2026-robodesign-jubilant/stamp.git
+    version: 693fd25912e782fdce8de77662cb0f3152d1acd2
+  # 眠気の計算と sleep_motion（arm_control）。main はまだ crane_x7_ros を同梱していてパッケージも無いので、
+  # PR #1 をマージした feat/wave-realsense-ros のコミットに固定する。main に入ったら main のコミットに替える。
+  # src/crane_x7_ros は submodule なので、--recursive を付けずに取り込めば空のままで重ならない
+  crane-x7-sleep-model:
+    type: git
+    url: https://github.com/2026-robodesign-jubilant/crane-x7-sleep-model.git
+    version: 56b4ed79061c5c9231ca611197b3d1e26f2fcddf

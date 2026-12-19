@@ -7,13 +7,13 @@
 
 ## いまの状態（2026-12-19）
 
-ReBot-dev の PR #7（`feat/run-skill`、未マージ）でスキル版ができている。**この指示書と違うところ**:
+ReBot-dev の PR #7（`feat/run-skill`）でスキル版ができ、main に入っている（`team.repos` は `0123728`）。**この指示書と違うところ**:
 
 - スキルは `read_aloud` 1 つではなく、`read_card`（読んで文章を覚える）・`speak_card`（覚えた文章を読み上げる）・
   `say_<名前>`（決まった言葉。`config/phrases.yaml`）に分かれている。読む・読み上げる・言葉を挟む順番は BT が管理する、とチームで決めたので、こちらに合わせる
 - `max_attempts` は無い。信頼度が `min_confidence` 未満なら `read_card` が失敗し、読み直すかは木が決める（`full_flow.xml` は 2 回まで）
 - `read_text`・`speak`（`manipulator_skill_msgs`）は外した。`ocr_node` は変えていない
-- `read_card` が失敗しても前のカードの文章が残る不具合の修正は、PR #8（`fix/read-card-stale-text` → `feat/run-skill`）
+- `read_card` が失敗しても前のカードの文章が残る不具合は、PR #8 で直した（main に入っている）
 - 「`ocr_node` と同時に起動しない」は、まだ README に無い（PR #8 で持ち主に提案した）
 
 スキルの成否は [README.md](README.md) の「5. スキルの一覧」を見ること。

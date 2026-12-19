@@ -35,7 +35,7 @@ graph TD
 - `sleep_motion` を取り消すとアームは睡眠姿勢で止まるので、カードを扱う前に必ず `watch_pose` へ行く
 - 待機姿勢へ行けなくても木は終わらせない（`ForceSuccess`）
 
-### 使ったブランチ（どれも未マージ・未 push を含む）
+### 使ったブランチ（評価した時点。どれも今は `team.repos` のコミットに入っている）
 
 | リポジトリ | ブランチ |
 |---|---|
@@ -80,7 +80,7 @@ graph TD
 - 直し方の案（crane-x7-sleep-model の持ち主と相談）: 箱を `sleep_motion` の実行中だけ登録して、終わったら外す／箱を実物に合わせて小さくする／
   チームの URDF（`use_d435:=true`）にライトを足す
 
-**2. 先端の箱と D435 の `camera_link` が重なる（模擬で確認。sleep-model のブランチで対処済み、未マージ）**
+**2. 先端の箱と D435 の `camera_link` が重なる（模擬で確認。sleep-model の PR #1 で対処済み）**
 - チームの URDF は D435 を持つので、箱の中に `camera_link` が入り、眠気モーションの計画が一度も通らない
 - `sleep_motion_server` に `extra_touch_links`（`sleep_model.launch.py` の既定 `[camera_link]`）を足して避けた
 
@@ -105,8 +105,9 @@ graph TD
   その場合、マーカが欠けたときに stamp 側が出すのをやめるか、`approach_yaw` が合うか（`card_view` は既定の -90° を前提にしている）を確かめる
 - どちらにするかは aruco と stamp の持ち主で決める（問題 5 とつながっている）
 
-**4. チームのワークスペースに、まだ入らない**
-- `team.repos` に ocr・stamp・crane-x7-sleep-model が無い。aruco_follower と BT は main のままで足りる
+**4. チームのワークスペースへの取り込み（済み。経緯として残す）**
+- 2026-12-19 に ocr・stamp・crane-x7-sleep-model の PR がマージされ、`team.repos` に足した（ocr・stamp は main、crane-x7-sleep-model は `feat/wave-realsense-ros` の `56b4ed7`）。
+  aruco_follower と BT は main のまま。以下は足す前に書いた、それぞれが要った理由
 
   | リポジトリ | main のままだと | 要るブランチ |
   |---|---|---|

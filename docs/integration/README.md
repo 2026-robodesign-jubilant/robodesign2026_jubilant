@@ -13,11 +13,11 @@ https://github.com/2026-robodesign-jubilant/robodesign2026_jubilant/blob/main/do
 | リポジトリ | 指示書 | 状態（2026-12-19） |
 |---|---|---|
 | [aruco_follower](https://github.com/2026-robodesign-jubilant/aruco_follower) | [aruco_follower.md](aruco_follower.md) | 済み（main。BT の版の固定を `43e144a` に更新） |
-| [ocr](https://github.com/2026-robodesign-jubilant/ocr) | [ocr.md](ocr.md) | PR #7（未マージ）。スキルは `read_aloud` ではなく `read_card`・`speak_card`・`say_<名前>` に分けた。前の文章が残る不具合の修正は PR #8 |
-| [stamp](https://github.com/2026-robodesign-jubilant/stamp) | [stamp.md](stamp.md) | PR #7（未マージ）。スキルは `find_stamp_field`・`take_stamp`・`stamp_card`・`return_stamp`。チームの構成で使う引数は PR #8 |
-| [crane-x7-sleep-model](https://github.com/2026-robodesign-jubilant/crane-x7-sleep-model) | [crane-x7-sleep-model.md](crane-x7-sleep-model.md) | 持ち主のブランチ `feat/wave-realsense-ros`（同梱をやめてパッケージにした、PR なし）と、その上の `sleep_motion` の PR #1（未マージ） |
+| [ocr](https://github.com/2026-robodesign-jubilant/ocr) | [ocr.md](ocr.md) | 済み（main。PR #7・#8）。スキルは `read_aloud` ではなく `read_card`・`speak_card`・`say_<名前>` に分けた |
+| [stamp](https://github.com/2026-robodesign-jubilant/stamp) | [stamp.md](stamp.md) | 済み（main。PR #7・#8）。スキルは `find_stamp_field`・`take_stamp`・`stamp_card`・`return_stamp` |
+| [crane-x7-sleep-model](https://github.com/2026-robodesign-jubilant/crane-x7-sleep-model) | [crane-x7-sleep-model.md](crane-x7-sleep-model.md) | 済み。ただし main ではなく、持ち主のブランチ `feat/wave-realsense-ros`（同梱をやめてパッケージにした）に `sleep_motion` の PR #1 をマージしたもの |
 
-**どの指示書の作業も済んでいる（PR は未マージのものがある）。指示書は依頼した時点の記録として残しているので、もう一度 Claude Code に渡さないこと。**
+**どの指示書の作業も済んでいて、`team.repos` に入っている。指示書は依頼した時点の記録として残しているので、もう一度 Claude Code に渡さないこと。**
 実際にできた形が指示書と違うところは、各指示書の冒頭の「いまの状態」と、下の「5. スキルの一覧」に書いた。
 全スキルを 1 本の木でつないで評価した結果と、残っている問題は [full_flow_evaluation.md](full_flow_evaluation.md) にある。
 
@@ -133,7 +133,7 @@ stamp の `press_stamp` は、スキル `stamp_card` が中継する、stamp の
 
 各メンバーはやらなくてよい。
 
-- `team.repos` に ocr・stamp・crane-x7-sleep-model を足す（まだ。各 PR がマージされてから、main のコミットに固定する。[full_flow_evaluation.md](full_flow_evaluation.md) の問題 4）
+- `team.repos` に ocr・stamp・crane-x7-sleep-model を足す（済み。crane-x7-sleep-model だけは main ではなく `feat/wave-realsense-ros` のコミット。main に入ったら替える）
 - 全体を起動する launch と木（XML）を書く。パラメータ（画像 topic、マーカの大きさなど）はここで渡す
   （`jubilant_bringup` の `full.launch.py`・`sim_full.launch.py`・`trees/full_flow.xml`）
 - `/drowsiness`（`std_msgs/Float32`）を木の変数として読めるようにする（`jubilant_bringup` の `bt_inputs` が `bt/drowsiness`〔Float64〕に移す。BT リポジトリは変えていない）

@@ -7,7 +7,7 @@
 
 ## いまの状態（2026-12-19）
 
-ReBot-dev の PR #7（`feat/run-skill`、未マージ）でスキル版ができている。**この指示書と違うところ**:
+ReBot-dev の PR #7（`feat/run-skill`）でスキル版ができ、main に入っている（`team.repos` は `693fd25`）。**この指示書と違うところ**:
 
 - 押す動作は、C++ の `press_stamp` のスキル版ではなく、紙に当たるまで下ろす Python の `press_stamp_contact_server.py`（アクション名は同じ `press_stamp`）
 - RunSkill のスキルは `stamp_bt_skills.py` が出し、stamp の中のアクションを中継する: `find_stamp_field`（→ `find_field`）・
@@ -18,7 +18,7 @@ ReBot-dev の PR #7（`feat/run-skill`、未マージ）でスキル版ができ
   `follow_marker` 用の TF `card_view`、見つけた欄を覚えておく `hold_target` も出す
 - 取り消し: `stamp_card` は中継なので「持ち上げる前に `context.canceled()`」は当てはまらない。紙に当たったあとに取り消すと、
   `press_stamp` 側が持ち上げて待機姿勢に戻ってから CANCELED を返す（模擬アームで確認）
-- チームの構成で使う引数（`center_frame`・`view_frame`・`init_pose`）と `stamp.repos` は、PR #8（`feat/team-integration` → `feat/run-skill`）
+- チームの構成で使う引数（`center_frame`・`view_frame`・`init_pose`）と `stamp.repos` は、PR #8 で足した（main に入っている）
 - **決まっていないこと**: TF `card_center` を aruco_follower と stamp のどちらが出すか（[full_flow_evaluation.md](full_flow_evaluation.md) の問題 3）
 
 スキルの成否は [README.md](README.md) の「5. スキルの一覧」を見ること。
