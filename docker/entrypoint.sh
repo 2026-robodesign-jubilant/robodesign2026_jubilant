@@ -17,16 +17,5 @@ if ! sysctl -q -p "${SYSCTL_CONF}" 2>/dev/null; then
   echo "[entrypoint]   画像トピックの取りこぼしやノード生成失敗の原因になります。" >&2
 fi
 
-# crane-x7-sleep-model の手振り検出（wave_webcam.launch.py）は、リポジトリの直下の
-# .venv-mediapipe と models を使う。イメージに入れた /opt/mediapipe のものをリンクする
-# （どちらも crane-x7-sleep-model の .gitignore に入っている）
-for repo in /workspace/src/*/; do
-  if [ -f "${repo}src/arm_control/wave_webcam.launch.py" ]; then
-    for name in .venv-mediapipe models; do
-      [ -e "${repo}${name}" ] || ln -s "/opt/mediapipe/${name}" "${repo}${name}"
-    done
-  fi
-done
-
 # ROS 環境のセットアップはベースイメージのエントリポイントに任せる
 exec /ros_entrypoint.sh "$@"

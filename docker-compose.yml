@@ -30,6 +30,8 @@
         - VOICEVOX_URL=http://localhost:50021
         - PULSE_SERVER=unix:/run/pulse/native
         - PULSE_COOKIE=/run/pulse/cookie
+        # crane-x7-sleep-model の手振り検出（wave_webcam.launch.py）が使う MediaPipe の venv と手のモデル（Dockerfile_main で入れる）
+        - ARM_CONTROL_ROOT=/opt/mediapipe
       volumes:
         - ./ros2_ws/src:/workspace/src
         - ./docker/cyclonedds.xml:/etc/cyclonedds/cyclonedds.xml:ro

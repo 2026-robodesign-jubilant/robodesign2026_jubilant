@@ -59,8 +59,8 @@ RUN printf 'pcm.!default pulse\nctl.!default pulse\n' > /etc/asound.conf
 # --- crane-x7-sleep-model: 手振りの検出（MediaPipe） ---
 # MediaPipe は専用の venv に入れる（NumPy を ROS と同じ 1.26.4 に固定。opencv-contrib-python は
 # これより新しい版が NumPy 2 を要るので 4.11）。手順は crane-x7-sleep-model の src/arm_control/README.md。
-# wave_webcam.launch.py は「リポジトリ/.venv-mediapipe」と「リポジトリ/models」を決め打ちで使うので、
-# ここに置いたものを、コンテナの起動時に entrypoint.sh がリポジトリからリンクする
+# wave_webcam.launch.py は、環境変数 ARM_CONTROL_ROOT（docker-compose.yml で /opt/mediapipe）の下の
+# .venv-mediapipe と models を使う
 RUN python3 -m venv --system-site-packages /opt/mediapipe/.venv-mediapipe \
     && touch /opt/mediapipe/.venv-mediapipe/COLCON_IGNORE \
     && printf 'numpy==1.26.4\n' > /opt/mediapipe/.venv-mediapipe/constraints.txt \

@@ -165,7 +165,7 @@ graph TD
   （ocr・stamp の PR #7。読む・読み上げる順番は BT で管理する、と決めた）。このブランチで、スキル一覧と各指示書の冒頭の「いまの状態」を直した
 - **13.** `/drowsiness` の Float32 は、BT リポジトリを変えずに `bt_inputs` で Float64 に移した
 - **14.** stamp の `hold_target` は、押印欄を見つけたあとカードが動かない前提
-- **15.** 手振りの MediaPipe の venv の場所（Docker では `ARM_CONTROL_ROOT=/opt/mediapipe`）を docker-compose に設定する必要がある
+- **15.** 手振りの MediaPipe の venv の場所は、docker-compose で `ARM_CONTROL_ROOT=/opt/mediapipe` にした（前の entrypoint.sh のリンクは、crane-x7-sleep-model の `wave_webcam.launch.py` が `launch/` に移ったため効かなくなっていた）
 
 ## 5. 確かめていないこと
 
