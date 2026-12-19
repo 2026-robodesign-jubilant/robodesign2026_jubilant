@@ -102,7 +102,8 @@ def generate_launch_description():
             'publish_mount': 'false',               # カメラの TF は URDF とドライバが出す
             'image_topic': COLOR_TOPIC,
             'camera_info_topic': COLOR_INFO_TOPIC,
-            'center_frame': 'stamp_card_center',    # card_center は aruco_follower の card_tf が出す
+            # card_center は aruco_follower の card_tf（IR）が出す。stamp の card_center・card_view は出さない
+            'center_frame': '',
             'paper_z': LaunchConfiguration('paper_z'),
             'init_pose': WATCH_POSE,
         }.items(),

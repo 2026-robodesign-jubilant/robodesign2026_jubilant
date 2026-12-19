@@ -31,6 +31,8 @@ docker compose build base && docker compose build main
 mkdir -p ros2_ws/src/external
 mv ros2_ws/src/{aruco_follower,manipulator_BehaviorTreeController,crane_x7_ros,crane_x7_description} ros2_ws/src/external/
 vcs import ros2_ws/src/external < team.repos   # 新しく足したリポジトリ（ocr・stamp・crane-x7-sleep-model）を取り込む
+# version が main のもの（aruco_follower・manipulator_BehaviorTreeController）は、前からあると import では進まないので pull する
+vcs pull ros2_ws/src/external/aruco_follower ros2_ws/src/external/manipulator_BehaviorTreeController
 # コンテナの中で: rm -rf /workspace/build /workspace/install（ボリュームの中身を消す）
 ```
 
