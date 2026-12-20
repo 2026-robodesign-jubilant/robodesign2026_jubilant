@@ -2,9 +2,13 @@
 
 CRANE-X7 + RealSense D435 / ROS 2 Jazzy / Docker
 
-チームのワークスペースを組み立てるリポジトリ。各機能は別のリポジトリで開発し、ここでは
+ロボット設計製作論 2026 チーム Jubilant の、チームのワークスペースを組み立てるリポジトリ。各機能は別のリポジトリで開発し、ここでは
 **どのリポジトリのどのバージョンを使うか**（`team.repos`）、実行環境（Docker）、
 それらをまとめて起動する launch・パラメータ・BT の木（`ros2_ws/src/jubilant_bringup`）だけを持つ。
+
+作っているのは、机の上で人を手伝うデスクライト型のロボット。CRANE-X7 の先端に D435 とライトを付け、
+四隅に ArUco マーカを印刷した紙（カード）を置くと、正対して読み、日本語で読み上げ、押印欄があればはんこを押す。
+カードが無い間はだんだん眠くなり、手を振ると起きる。
 
 | リポジトリ | 役割 |
 |---|---|
@@ -13,7 +17,20 @@ CRANE-X7 + RealSense D435 / ROS 2 Jazzy / Docker
 | [ocr](https://github.com/2026-robodesign-jubilant/ocr) | カードを読み（Claude）、読み上げる（VOICEVOX） |
 | [stamp](https://github.com/2026-robodesign-jubilant/stamp) | 押印欄を探し（Claude）、はんこを取って押し、戻す |
 | [crane-x7-sleep-model](https://github.com/2026-robodesign-jubilant/crane-x7-sleep-model) | 眠気の計算・眠気モーション・手振りで起きる・LED |
+| [hardware](https://github.com/2026-robodesign-jubilant/hardware) | D435 とライトを先端に固定する部品（CAD・STL）。ワークスペースには取り込まない |
+| [micon_for_light](https://github.com/2026-robodesign-jubilant/micon_for_light) | ライトを光らせるマイコンのプログラム。ワークスペースには取り込まない |
 | [crane_x7_ros](https://github.com/rt-net/crane_x7_ros) / [crane_x7_description](https://github.com/rt-net/crane_x7_description) | CRANE-X7 本体（RT 社） |
+
+## いまの状態（2026-12-20）
+
+| 段階 | 状態 |
+|---|---|
+| 各リポジトリのスキルを `team.repos` に入れる | 済み（2026-12-19）。スキルの一覧は [docs/integration/README.md](docs/integration/README.md) |
+| 全員のスキルを 1 本の木（`trees/full_flow.xml`）につなぎ、ロボット無しで通す | 済み（2026-12-19）。カード 1 枚の流れ、眠る・起こす、眠気モーションの途中でカードを置く、読めないとき、が通る。結果は [docs/integration/full_flow_evaluation.md](docs/integration/full_flow_evaluation.md) |
+| 実機で全体を通す | 2026-12-19 の時点では、まだ通っていない。下の「実機で動かす」の手順 5（スキルを 1 つずつ試す）を進めている段階 |
+
+つないだときに見つかった問題と対応は [docs/integration/issue_log.md](docs/integration/issue_log.md) に残している。
+チームの紹介と、来年度の人に向けたまとめは [4s_robodesign_Jubilant](https://github.com/2026-robodesign-jubilant/4s_robodesign_Jubilant) にある。
 
 ## セットアップ（初回のみ）
 
