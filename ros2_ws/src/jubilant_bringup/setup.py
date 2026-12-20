@@ -23,6 +23,7 @@ setup(
     license='Apache-2.0',
     entry_points={
         'console_scripts': [
+            'bringup_check = jubilant_bringup.bringup_check:main',
             'bt_inputs = jubilant_bringup.bt_inputs:main',
             'sim_stand_ins = jubilant_bringup.sim_stand_ins:main',
         ],

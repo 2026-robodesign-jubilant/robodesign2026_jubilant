@@ -92,13 +92,13 @@ echo 1 | sudo tee /sys/bus/usb-serial/devices/ttyUSB0/latency_timer   # CRANE-X7
 コンテナの端末 1:
 
 ```bash
-ros2 launch jubilant_bringup robot.launch.py port_name:=/dev/ttyUSB0   # ロボット・MoveIt・D435 を起動する
+ros2 launch jubilant_bringup robot.launch.py port_name:=/dev/ttyUSB0   # ロボット・MoveIt・D435 を起動する（15 秒後に起動チェックの表が出る）
 ```
 
 コンテナの端末 2:
 
 ```bash
-ros2 launch jubilant_bringup full.launch.py camera_model_confirmed:=true   # 全員のスキルと BT を起動する（カードを置くと動き出す）
+ros2 launch jubilant_bringup full.launch.py camera_model_confirmed:=true   # 全員のスキルと BT を起動する（20 秒後に起動チェックの表が出る）
 ```
 
 止めるときは、カードを置いていない間にコンテナの端末 3 で次を打ってから、端末 2、端末 1 の順に Ctrl+C:
@@ -134,7 +134,7 @@ ros2 topic pub -1 /bt/mode std_msgs/msg/String "{data: follow}"       # （端�
 コンテナの端末 1:
 
 ```bash
-ros2 launch jubilant_bringup sim_full.launch.py                       # 模擬アームで全体の木を動かす（Claude・音は使わない）
+ros2 launch jubilant_bringup sim_full.launch.py                       # 模擬アームで全体の木を動かす（35 秒後に起動チェックの表が出る）
 ```
 
 コンテナの端末 2:

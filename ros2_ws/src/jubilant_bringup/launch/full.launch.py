@@ -29,6 +29,7 @@ ANTHROPIC_API_KEY を環境変数で渡し、VOICEVOX ENGINE を起動してお�
 """
 
 from ament_index_python.packages import get_package_share_directory
+from jubilant_bringup.check_launch import delayed_check
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -72,6 +73,9 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'bt_delay', default_value='10.0',
             description='BT の起動を遅らせる時間 [s]（スキルのサーバが立ち上がるまで）。'),
+        DeclareLaunchArgument(
+            'check_delay', default_value='20.0',
+            description='起動チェック（スキル・API キー・VOICEVOX・センサ・眠気）の表を出すまでの時間 [s]。'),
     ]
 
     arm = IncludeLaunchDescription(
@@ -143,4 +147,6 @@ def generate_launch_description():
     return LaunchDescription(args + [
         arm, ocr, stamp, sleep, inputs,
         TimerAction(period=LaunchConfiguration('bt_delay'), actions=[bt]),
+        # 少し待ってから、起動したものがそろっているかを表にする（NG でも launch は止めない）
+        delayed_check('full', 'check_delay'),
     ])

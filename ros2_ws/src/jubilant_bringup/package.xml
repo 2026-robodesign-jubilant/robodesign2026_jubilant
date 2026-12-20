@@ -8,7 +8,9 @@
   <license>Apache-2.0</license>
 
   <exec_depend>arm_control</exec_depend>
+  <exec_depend>aruco_opencv_msgs</exec_depend>
   <exec_depend>crane_x7_aruco_pick</exec_depend>
+  <exec_depend>controller_manager_msgs</exec_depend>
   <exec_depend>crane_x7_stamp</exec_depend>
   <exec_depend>crane_x7_control</exec_depend>
   <exec_depend>crane_x7_description</exec_depend>
@@ -19,8 +21,10 @@
   <exec_depend>manipulator_bt</exec_depend>
   <exec_depend>manipulator_bt_py</exec_depend>
   <exec_depend>ocr_skills</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>realsense2_camera</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>stamp_skill_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>tf2_ros</exec_depend>

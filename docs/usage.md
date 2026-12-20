@@ -96,6 +96,24 @@ curl -s localhost:50021/version; echo                                     # 版�
 2 つ目はモデルの一覧を取るだけで料金はかからない。`{"data":[{"type":"model",...` で始まればキーは有効、
 `authentication_error` ならキーの書き間違い。クレジットの残高はこれでは分からない（足りないと `read_card` が失敗する）。
 
+## 起動チェック
+
+`robot.launch.py`・`full.launch.py`・`sim_full.launch.py` は、起動してから少し待ったあと（既定でそれぞれ 15・20・35 秒。
+引数 `check_delay` で変えられる）、起動したものがそろっているかを 1 回だけ確かめて表にする（`jubilant_bringup` の `bringup_check`）。
+NG があっても launch は止めない。読むだけで、アームは動かさない。表の `→` の行が直し方。
+
+| launch | 確かめること |
+|---|---|
+| `robot.launch.py` | 3 つのコントローラが active か・`/joint_states` が来ているか・move_group（`/move_action`）があるか・関節が可動域の中か（肘が限界の外だと MoveIt が計画しない）・CRANE-X7 の USB の待ち時間（`latency_timer`）が 1 か・D435 が USB 3 か・IR とカラーの画像の周波数・IR プロジェクタが消えているか・カラーの解像度（1280x720 でなければ LOW）。ロボット無し（`use_mock_components:=true`）なら USB を、`use_camera:=false` ならカメラを見ない |
+| `full.launch.py` | 全スキルのサーバがあるか・`bt_executor` が動いているか・Claude の API キーが入っていて使えるか（モデルの一覧を取るだけで料金はかからない）・VOICEVOX が応答するか・ArUco の検出の周波数・カードの有無（`bt/card_visible`）が出ているか・眠気（`/drowsiness`）の値と状態（`/sleep_state`） |
+| `sim_full.launch.py` | `robot.launch.py` のうちコントローラ・`/joint_states`・move_group・可動域と、`full.launch.py` のうちスキル・`bt_executor`・カードの有無・眠気（カメラ・Claude・VOICEVOX は代役なので見ない） |
+
+動いているものを、あとから確かめ直すこともできる（`profile` は `robot`・`full`・`sim`）:
+
+```bash
+ros2 run jubilant_bringup bringup_check --ros-args -p profile:=full
+```
+
 ## 3. 実機で全部動かす（`full.launch.py`）
 
 木は `trees/full_flow.xml`:

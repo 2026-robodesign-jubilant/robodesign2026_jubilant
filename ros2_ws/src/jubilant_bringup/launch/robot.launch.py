@@ -28,6 +28,7 @@ IR プロジェクタを消して起動する。demo.launch.py は realsense の
 """
 
 from ament_index_python.packages import get_package_share_directory
+from jubilant_bringup.check_launch import delayed_check
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition
@@ -56,6 +57,9 @@ def generate_launch_description():
             default_value=get_package_share_directory('crane_x7_aruco_pick')
             + '/config/pick.rviz',
             description='RViz の設定ファイル。'),
+        DeclareLaunchArgument(
+            'check_delay', default_value='15.0',
+            description='起動チェック（コントローラ・USB・関節・カメラ）の表を出すまでの時間 [s]。'),
     ]
 
     robot_args = {
@@ -94,4 +98,8 @@ def generate_launch_description():
         }.items(),
     )
 
-    return LaunchDescription(args + [move_group, control, camera])
+    # 少し待ってから、起動したものがそろっているかを表にする（NG でも launch は止めない）
+    check = delayed_check('robot', 'check_delay', port_name='port_name', camera='use_camera',
+                          hardware='!use_mock_components')
+
+    return LaunchDescription(args + [move_group, control, camera, check])
