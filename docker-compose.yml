@@ -44,11 +44,16 @@
         - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native
         - ${HOME}/.config/pulse/cookie:/run/pulse/cookie:ro
       command: bash
+      # ocr の読み上げに使うので、main を起動すると VOICEVOX も起動する
+      depends_on:
+        - voicevox
 
     # ocr の音声合成サーバ（VOICEVOX ENGINE の公式イメージ。ocr の compose.yaml と同じ版）。
-    # 起動: docker compose up -d voicevox。デスクトップ版の VOICEVOX アプリとは同時に起動できない（50021 番がぶつかる）
+    # main と一緒に起動する（単独なら docker compose up -d voicevox）。PC を再起動しても自動で起動する。
+    # デスクトップ版の VOICEVOX アプリとは同時に起動できない（50021 番がぶつかる）
     voicevox:
       image: voicevox/voicevox_engine:cpu-ubuntu24.04-0.26.0
+      restart: unless-stopped
       ports:
         - "127.0.0.1:50021:50021"
 
