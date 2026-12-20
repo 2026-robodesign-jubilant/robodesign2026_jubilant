@@ -37,7 +37,13 @@ CRANE-X7 + RealSense D435 / ROS 2 Jazzy / Docker
 ```bash
 vcs import ros2_ws/src/external < team.repos
 docker compose build base && docker compose build main
+cp .env.example .env && chmod 600 .env
 ```
+
+最後の行で作った `.env` を開き、`ANTHROPIC_API_KEY=` のあとに Claude の API キー（[Claude Console](https://platform.claude.com) の API Keys で作る。
+`sk-ant-` で始まる）を書く。docker compose は起動のたびに `.env` を読んでコンテナに渡すので、毎回 export する必要は無い。
+`.env` は `.gitignore` 済み（commit しない）。キーを変えたら `.env` を書き換えて `docker compose up -d main` すれば、コンテナが作り直されて新しいキーになる。
+起動する端末で `ANTHROPIC_API_KEY` を export していると、`.env` よりそちらが優先される（古いキーが残っていたら `unset ANTHROPIC_API_KEY`）。
 
 取り込んだリポジトリは `ros2_ws/src/external/` に入る（`.gitignore` 済み）。このリポジトリが管理する
 `ros2_ws/src/jubilant_bringup` と分けるため。各リポジトリの中で普段どおりブランチを切り、commit・push する
@@ -84,12 +90,11 @@ sysctl net.core.rmem_max    # 2147483647 になっていれば OK
 
 ```bash
 xhost +local:docker
-docker compose up -d main
+docker compose up -d main             # 音声合成の VOICEVOX ENGINE も一緒に起動する
 docker compose exec main bash          # 端末を増やすときも同じコマンド
 ```
 
-`ROS_DOMAIN_ID` の既定は 150。同じネットワークで他の ROS 2 と混ざるときは、
-`ROS_DOMAIN_ID=151 docker compose up -d main` のように起動時に変える。
+`ROS_DOMAIN_ID` の既定は 150。同じネットワークで他の ROS 2 と混ざるときは、`.env` に `ROS_DOMAIN_ID=151` のように書く。
 
 ## ワークスペースのビルド（コンテナ内）
 
@@ -206,9 +211,7 @@ ros2 topic pub -r 10 /wake std_msgs/msg/Empty "{}"  # 手振りの代わりに�
 - Claude の API キー（[Claude Console](https://platform.claude.com) の API Keys で作る。Billing にクレジットが要る）
 - CRANE-X7 には非常停止ボタンが無い。動かしている間は、電源にすぐ手が届くところにいる
 
-#### 2. ホストの準備（毎回、同じ端末で続けて）
-
-API キーはその端末の環境変数から、コンテナを作るときに渡る。**キーの export から `docker compose up` までは同じ端末で行う。**
+#### 2. ホストの準備（毎回）
 
 ① USB シリアルの待ち時間を 1 ms にする（しないと 200 Hz の制御が間に合わない。USB を挿し直すと元に戻る）
 
@@ -218,38 +221,27 @@ echo 1 | sudo tee /sys/bus/usb-serial/devices/ttyUSB0/latency_timer
 
 `cat /sys/bus/usb-serial/devices/ttyUSB0/latency_timer` が `1` なら設定できている。ファイルが無いと言われたら、`ls /dev/ttyUSB*` で USB の名前を確かめる。
 
-② チームのリポジトリへ移り、Claude の API キーを入れる（実行すると入力待ちになるので、キーを貼って Enter。画面には出ない。
-`export ANTHROPIC_API_KEY=...` と直接書くと、キーがシェルの履歴に残る）
+② チームのリポジトリへ移り、RViz を表示できるようにして、コンテナを起動する（VOICEVOX ENGINE も一緒に起動する。
+デスクトップ版の VOICEVOX は閉じておく）。API キーは、セットアップで作った `.env` から渡る
 
 ```bash
 cd ~/Documents/dp3_jubilant/robodesign2026_jubilant
-read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
+xhost +local:docker
+docker compose up -d main
 ```
 
-確かめる（キーは画面に出さない）:
+`.env` を書き換えていたら、このときコンテナが作り直される（コンテナの中の `/workspace` に置いた bag などは消える）。
+
+③ キーと VOICEVOX が届いているか確かめる（キーは画面に出さない）
 
 ```bash
-printenv ANTHROPIC_API_KEY | wc -c    # 100 前後なら入っている。0 か 1 なら入っていない
-curl -s https://api.anthropic.com/v1/models -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01" | head -c 300; echo
+docker compose exec main bash -c 'printenv ANTHROPIC_API_KEY | wc -c'    # 100 前後なら入っている。0 か 1 なら .env を確かめる
+docker compose exec main bash -c 'curl -s https://api.anthropic.com/v1/models -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01" | head -c 300; echo'
+curl -s localhost:50021/version; echo                                     # 版が返れば VOICEVOX が動いている
 ```
 
 2 つ目はモデルの一覧を取るだけで料金はかからない。`{"data":[{"type":"model",...` で始まればキーは有効、
-`authentication_error` ならキーの貼り間違い。クレジットの残高はこれでは分からない（足りないと `read_card` が失敗する）。
-
-③ RViz を表示できるようにし、コンテナと VOICEVOX ENGINE を起動する（デスクトップ版の VOICEVOX は閉じておく）
-
-```bash
-xhost +local:docker
-docker compose up -d --force-recreate main
-docker compose up -d voicevox
-```
-
-`--force-recreate` は、前にキー無しで作ったコンテナを作り直すため。確かめる:
-
-```bash
-docker compose exec main bash -c 'printenv ANTHROPIC_API_KEY | wc -c'   # ② と同じ数ならコンテナに渡っている
-curl -s localhost:50021/version; echo                                     # 版が返れば VOICEVOX が動いている
-```
+`authentication_error` ならキーの書き間違い。クレジットの残高はこれでは分からない（足りないと `read_card` が失敗する）。
 
 ④ コンテナに入る（端末を増やすときも同じ）。リポジトリを更新したときだけ、中で `colcon build --symlink-install` する
 
@@ -358,7 +350,7 @@ ros2 topic echo /bt/card_visible      # カードが見えているか（stamp �
 ros2 action send_goal /home_pose manipulator_bt_msgs/action/RunSkill "{}"
 ```
 
-② 端末 2（`full.launch.py`）、端末 1（`robot.launch.py`）の順に Ctrl-C で止める。使い終わったら `docker compose stop voicevox`。
+② 端末 2（`full.launch.py`）、端末 1（`robot.launch.py`）の順に Ctrl-C で止める。使い終わったら `docker compose stop`（main と VOICEVOX を止める）。
 
 #### 気をつけること
 
@@ -368,7 +360,7 @@ ros2 action send_goal /home_pose manipulator_bt_msgs/action/RunSkill "{}"
 - 眠気モーションの先端の箱は入れていない（`add_tip_boxes:=false`）。手先のライトや大きい指との干渉は見ていないので、
   最初の眠気モーションは手を添えられる距離で見る
 - LED は `full.launch.py` では有効にしていない
-- API キーはファイルに書かない・commit しない・チャットに貼らない。漏れたら Console で削除して作り直す
+- API キーは `.env` だけに書く（commit しない・チャットに貼らない）。漏れたら Console で削除して作り直し、`.env` を書き換える
 
 実機ではまだ確かめていないこと（カメラの合わせ方、はんこ置き場の指の開閉、200 Hz での眠気モーションなど）は
 [docs/integration/issue_log.md](docs/integration/issue_log.md) にある。

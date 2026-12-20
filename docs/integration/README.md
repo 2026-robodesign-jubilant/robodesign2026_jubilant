@@ -78,7 +78,7 @@ graph LR
 | `crane_x7_ros`・`crane_x7_description`・`manipulator_BehaviorTreeController` を **リポジトリの中に置かない**（ファイルとして同梱しない・submodule をチームで使わない）。単体開発用には `.repos` と `.gitignore` で取り込む（aruco_follower の `main.repos` と同じ形） | チームは `team.repos` で1回だけ取り込む。二重に入ると colcon が `Duplicate package names` で止まる |
 | チームの構成では、BT から呼ばれたとき以外に **アームを動かさない**（自分のタイマーやトピックの変化で勝手に動くノードを起動しない） | アームを同時に2つの動作が動かすと、軌道が上書きし合う。BT の `RunSkill` は arm を1つずつにするが、BT の外の動きは止められない |
 | すべてのパッケージは colcon でビルドできる ROS 2 パッケージにする（`package.xml` があり、`ros2 run` / `ros2 launch <パッケージ>` で起動できる） | チームの launch から起動するため |
-| API キーなどの秘密は、ファイルに書かずに環境変数で受け取る | リポジトリに残さない |
+| API キーなどの秘密は、リポジトリに入れない。手元の `.env`（`.gitignore` 済み）か環境変数で受け取る | リポジトリに残さない |
 
 ## 4. チームの実行環境（前提）
 

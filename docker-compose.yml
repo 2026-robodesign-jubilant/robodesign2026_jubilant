@@ -24,7 +24,8 @@
         - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-150}
         - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
         - CYCLONEDDS_URI=file:///etc/cyclonedds/cyclonedds.xml
-        # ocr・stamp が Claude を呼ぶ。キーはファイルに書かず、起動する端末で export しておく
+        # ocr・stamp が Claude を呼ぶ。キーはリポジトリ直下の .env に書く（.gitignore 済み。.env.example を写して作る）。
+        # 起動する端末で export した値があれば、そちらが優先される
         - ANTHROPIC_API_KEY
         # ocr の読み上げ: 音声合成は下の voicevox、音はホストの PulseAudio / PipeWire で鳴らす
         - VOICEVOX_URL=http://localhost:50021
